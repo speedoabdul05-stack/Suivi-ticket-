@@ -1,14 +1,66 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1">
-  <title>Suivi ticket</title>
-</head>
-<body>
-  <h1>Suivi de tickets</h1>
-  <p>Bienvenue dans ton application.</p>
-  <p>Application en cours de construction.</p>
-</body>
-</html>
+
+
+<div style="text-align:center; margin-bottom:20px">
+  <img id="photoProfil" alt="Photo de profil"
+       style="width:110px; height:110px;
+       border-radius:50%; object-fit:cover;
+       border:3px solid #58e0a0; display:none;
+       margin:10px auto">
+
+  <p>Ma photo de profil</p>
+  <input type="file" id="choixPhoto" accept="image/*">
+</div>
+
+<script>
+const photo = document.getElementById("photoProfil");
+const choix = document.getElementById("choixPhoto");
+
+function afficherPhoto(url) {
+  photo.src = url;
+  photo.style.display = "block";
+}
+
+try {
+  const anciennePhoto = localStorage.getItem("photoProfil");
+  if (anciennePhoto) afficherPhoto(anciennePhoto);
+} catch (e) {}
+
+choix.addEventListener("change", () => {
+  const fichier = choix.files[0];
+  if (!fichier || !fichier.type.startsWith("image/")) return;
+
+  const lecteur = new FileReader();
+
+  lecteur.onload = () => {
+    const image = new Image();
+
+    image.onload = () => {
+      const taille = Math.min(
+        300 / image.width,
+        300 / image.height,
+        1
+      );
+
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(image.width * taille);
+      canvas.height = Math.round(image.height * taille);
+
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+      const url = canvas.toDataURL("image/jpeg", 0.8);
+
+      try {
+        localStorage.setItem("photoProfil", url);
+        afficherPhoto(url);
+      } catch (e) {
+        alert("Impossible d'enregistrer la photo.");
+      }
+    };
+
+    image.src = lecteur.result;
+  };
+
+  lecteur.readAsDataURL(fichier);
+});
+</script>
